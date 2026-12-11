@@ -24,6 +24,7 @@
   ol { padding-left:20px; } li { margin:4px 0; }
   .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-top:16px; font-size:14px; }
   .card h2 { font-size:15px; margin:0 0 6px; }
+  model-viewer.vert .dim { display:none; }
   #status { font-size:13px; color:var(--muted); margin-top:6px; min-height:1.4em; }
 </style>
 </head>
@@ -34,7 +35,7 @@
 
   <model-viewer id="mv"
     src="models/pull-128-satin-brass.glb"
-    ios-src="models/pull-128-satin-brass.usdz?v=2"
+    ios-src="models/pull-128-satin-brass.usdz?v=3"
     alt="Mâner Hornet 128 mm, finisaj Satin Brass"
     ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
     camera-controls touch-action="pan-y" shadow-intensity="0.6" exposure="1.05"
@@ -46,6 +47,10 @@
   </model-viewer>
   <div id="status"></div>
 
+  <div class="swatches" id="or">
+    <button data-o="" aria-pressed="true">Orizontal</button>
+    <button data-o="-vertical">Vertical</button>
+  </div>
   <div class="swatches" id="sw">
     <button data-f="satin-brass" aria-pressed="true"><span class="dot" style="background:#c9a66b"></span>Satin Brass</button>
     <button data-f="antique-copper"><span class="dot" style="background:#7b4a32"></span>Antique Copper</button>
@@ -56,9 +61,9 @@
   <div class="card">
     <h2>Cum testezi</h2>
     <ol>
-      <li>Alege un finisaj, apoi apasă „Vezi pe ușa ta (AR)”.</li>
+      <li>Alege orientarea (orizontal sau vertical) și finisajul, apoi apasă „Vezi pe ușa ta (AR)”.</li>
       <li>Îndreaptă camera spre o ușă de dulap sau un perete cu textură (o suprafață albă, lucioasă, e greu de detectat). Mișcă puțin telefonul până apare mânerul.</li>
-      <li>Mânerul se lipește pe suprafața verticală. Îl poți trage cu degetul. Mărimea e fixă (nu se poate mări din degete), ca să rămână reală.</li>
+      <li>Mânerul se lipește pe suprafața verticală. Îl poți trage cu degetul și îl poți roti cu două degete. Mărimea e fixă (nu se poate mări din degete), ca să rămână reală.</li>
       <li>Verifică scara: pune o riglă sau un card bancar (85,6 mm) lângă el.</li>
     </ol>
   </div>
@@ -70,14 +75,19 @@
 <script type="module">
   const mv = document.getElementById('mv');
   const st = document.getElementById('status');
-  document.getElementById('sw').addEventListener('click', e => {
+  let f = 'satin-brass', o = '', fname = 'Satin Brass';
+  const apply = () => {
+    mv.src = `models/pull-128-${f}${o}.glb`; mv.classList.toggle('vert', !!o);
+    mv.iosSrc = `models/pull-128-${f}${o}.usdz?v=3`;
+    mv.alt = `Mâner Hornet 128 mm, ${o ? 'montat vertical' : 'montat orizontal'}, finisaj ${fname}`;
+  };
+  const group = (id, fn) => document.getElementById(id).addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    for (const x of document.querySelectorAll('#sw button')) x.setAttribute('aria-pressed', x === b);
-    const f = b.dataset.f;
-    mv.src = `models/pull-128-${f}.glb`;
-    mv.iosSrc = `models/pull-128-${f}.usdz?v=2`;
-    mv.alt = `Mâner Hornet 128 mm, finisaj ${b.textContent.trim()}`;
+    for (const x of document.querySelectorAll(`#${id} button`)) x.setAttribute('aria-pressed', x === b);
+    fn(b); apply();
   });
+  group('sw', b => { f = b.dataset.f; fname = b.textContent.trim(); });
+  group('or', b => { o = b.dataset.o; });
   mv.addEventListener('load', () => {
     const d = mv.getDimensions();
     st.textContent = `Dimensiuni model: ${(d.x*1000).toFixed(1)} × ${(d.y*1000).toFixed(1)} × ${(d.z*1000).toFixed(1)} mm` + (mv.canActivateAR ? ' · AR disponibil' : '');
