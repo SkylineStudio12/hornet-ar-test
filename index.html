@@ -34,7 +34,7 @@
 
   <model-viewer id="mv"
     src="models/pull-128-satin-brass.glb"
-    ios-src="models/pull-128-satin-brass.usdz"
+    ios-src="models/pull-128-satin-brass.usdz?v=2"
     alt="Mâner Hornet 128 mm, finisaj Satin Brass"
     ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
     camera-controls touch-action="pan-y" shadow-intensity="0.6" exposure="1.05"
@@ -75,7 +75,7 @@
     for (const x of document.querySelectorAll('#sw button')) x.setAttribute('aria-pressed', x === b);
     const f = b.dataset.f;
     mv.src = `models/pull-128-${f}.glb`;
-    mv.iosSrc = `models/pull-128-${f}.usdz`;
+    mv.iosSrc = `models/pull-128-${f}.usdz?v=2`;
     mv.alt = `Mâner Hornet 128 mm, finisaj ${b.textContent.trim()}`;
   });
   mv.addEventListener('load', () => {
