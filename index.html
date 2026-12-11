@@ -16,6 +16,8 @@
   h1 { font-size:12px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; margin:4px 0 0; }
   model-viewer { flex:1; width:100%; min-height:240px; background:#fff; --poster-color:#fff; --progress-bar-color:#000; }
   .ar { position:absolute; left:50%; bottom:8px; transform:translateX(-50%); border:0; background:#000; color:#fff; font:500 12px/1 inherit; font-family:inherit; letter-spacing:.14em; text-transform:uppercase; padding:15px 24px; border-radius:0; white-space:nowrap; }
+  .safari { flex:none; display:flex; align-items:center; justify-content:center; gap:10px; font-size:12px; color:#555; margin-top:6px; }
+  .safari button { border:1px solid #000; background:#fff; color:#000; font:11px/1 inherit; font-family:inherit; letter-spacing:.1em; text-transform:uppercase; padding:8px 10px; border-radius:0; white-space:nowrap; }
   .hint { position:absolute; left:0; right:0; bottom:10px; text-align:center; font-size:12px; color:#777; }
   .rot { position:absolute; top:8px; right:4px; display:flex; flex-direction:column; align-items:center; gap:2px; color:#000; font-size:9px; letter-spacing:.14em; pointer-events:none; transition:opacity .4s; }
   .rot svg { width:30px; height:30px; }
@@ -52,6 +54,7 @@
     <div class="hint" id="hint" hidden>Open this page on your phone to view it on your cabinet.</div>
   </model-viewer>
 
+  <div class="safari" id="safari" hidden><span>For AR on iPhone, open this page in Safari.</span><button type="button" id="copy">Copy link</button></div>
   <div class="controls">
     <div class="line">
       <span class="label">Finish<b id="fname">Antique Copper</b></span>
@@ -88,6 +91,17 @@
   group('ori', b => { o = b.dataset.o; });
   mv.addEventListener('camera-change', e => { if (e.detail.source === 'user-interaction') mv.classList.add('touched'); });
   mv.addEventListener('load', () => { document.getElementById('hint').hidden = mv.canActivateAR; });
+  // iOS browsers other than Safari (Chrome, Firefox, Edge, in-app browsers) open Quick Look without the AR tab
+  const ua = navigator.userAgent;
+  const iOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const notSafari = /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|Line\/|LinkedInApp|Pinterest|Snapchat|TikTok/.test(ua) || (iOS && !/Safari\//.test(ua));
+  if (iOS && notSafari) {
+    document.getElementById('safari').hidden = false;
+    document.getElementById('copy').addEventListener('click', async e => {
+      try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Copied'; }
+      catch { prompt('Copy this link and open it in Safari:', location.href); }
+    });
+  }
 </script>
 </body>
 </html>
