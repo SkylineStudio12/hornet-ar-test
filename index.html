@@ -8,21 +8,29 @@
 <script type="module" src="model-viewer.min.js"></script>
 <style>
   * { box-sizing:border-box; }
+  html, body { height:100%; }
   body { margin:0; background:#fff; color:#000; font:15px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing:antialiased; }
-  main { max-width:520px; margin:0 auto; padding:20px 20px 40px; }
-  header { text-align:center; margin-bottom:8px; }
-  header img { width:64px; height:auto; }
-  h1 { font-size:13px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; text-align:center; margin:6px 0 0; }
-  model-viewer { width:100%; height:58vh; min-height:320px; background:#fff; --poster-color:#fff; --progress-bar-color:#000; }
-  .ar { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); border:0; background:#000; color:#fff; font:500 12px/1 inherit; font-family:inherit; letter-spacing:.14em; text-transform:uppercase; padding:15px 24px; border-radius:0; white-space:nowrap; }
-  .hint { position:absolute; left:0; right:0; bottom:14px; text-align:center; font-size:12px; color:#777; }
-  .row { display:flex; gap:8px; margin-top:12px; }
-  .row button { flex:1; border:1px solid #d9d9d9; background:#fff; color:#000; font:13px/1 inherit; font-family:inherit; padding:12px 6px; border-radius:0; display:flex; align-items:center; justify-content:center; gap:7px; }
-  .row button[aria-pressed="true"] { border-color:#000; box-shadow:inset 0 0 0 1px #000; }
-  .label { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#777; margin:20px 0 0; }
-  .dot { width:12px; height:12px; border-radius:50%; flex:none; }
-  #fin { flex-wrap:wrap; }
-  #fin button { flex:1 1 calc(50% - 4px); }
+  main { max-width:520px; margin:0 auto; padding:14px 18px 18px; height:100vh; height:100dvh; display:flex; flex-direction:column; }
+  header { text-align:center; flex:none; }
+  header img { width:48px; height:auto; }
+  h1 { font-size:12px; font-weight:500; letter-spacing:.16em; text-transform:uppercase; margin:4px 0 0; }
+  model-viewer { flex:1; width:100%; min-height:240px; background:#fff; --poster-color:#fff; --progress-bar-color:#000; }
+  .ar { position:absolute; left:50%; bottom:8px; transform:translateX(-50%); border:0; background:#000; color:#fff; font:500 12px/1 inherit; font-family:inherit; letter-spacing:.14em; text-transform:uppercase; padding:15px 24px; border-radius:0; white-space:nowrap; }
+  .hint { position:absolute; left:0; right:0; bottom:10px; text-align:center; font-size:12px; color:#777; }
+  .rot { position:absolute; top:8px; right:4px; display:flex; flex-direction:column; align-items:center; gap:2px; color:#000; font-size:9px; letter-spacing:.14em; pointer-events:none; transition:opacity .4s; }
+  .rot svg { width:30px; height:30px; }
+  model-viewer.touched .rot { opacity:.35; }
+  .controls { flex:none; padding-top:10px; }
+  .line { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; }
+  .label { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#777; white-space:nowrap; }
+  .label b { color:#000; font-weight:500; letter-spacing:.06em; text-transform:none; font-size:13px; margin-left:6px; }
+  .sw { display:flex; gap:10px; }
+  .sw button { width:30px; height:30px; border-radius:50%; border:1px solid #0003; padding:0; outline-offset:3px; }
+  .sw button[aria-pressed="true"] { outline:1.5px solid #000; }
+  .seg { display:flex; }
+  .seg button { border:1px solid #d9d9d9; background:#fff; color:#000; font:12px/1 inherit; font-family:inherit; padding:10px 14px; border-radius:0; }
+  .seg button + button { border-left:0; }
+  .seg button[aria-pressed="true"] { background:#000; color:#fff; border-color:#000; }
 </style>
 </head>
 <body>
@@ -33,36 +41,42 @@
   </header>
 
   <model-viewer id="mv"
-    src="models/pull-128-satin-brass.glb"
-    ios-src="models/pull-128-satin-brass.usdz?v=3"
-    alt="Turned bar pull, 128 mm, Satin Brass"
+    src="models/pull-128-antique-copper.glb"
+    ios-src="models/pull-128-antique-copper.usdz?v=6"
+    alt="Turned bar pull, 128 mm, Antique Copper"
     ar ar-modes="webxr scene-viewer quick-look" ar-placement="wall" ar-scale="fixed"
     camera-controls touch-action="pan-y" interaction-prompt="none"
     shadow-intensity="0.5" environment-image="neutral" tone-mapping="neutral" camera-orbit="0deg 78deg auto">
     <button slot="ar-button" class="ar">View on your cabinet</button>
+    <div class="rot" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="16" rx="13" ry="5.5"/><path d="M22 8.5l3.5 2.6-3.9 1.7"/><path d="M16 4v24" stroke-dasharray="1.5 2.5"/></svg>3D</div>
     <div class="hint" id="hint" hidden>Open this page on your phone to view it on your cabinet.</div>
   </model-viewer>
 
-  <p class="label">Finish</p>
-  <div class="row" id="fin">
-    <button data-f="satin-brass" aria-pressed="true"><span class="dot" style="background:#c2a36e"></span>Satin Brass</button>
-    <button data-f="antique-copper"><span class="dot" style="background:#6e4330"></span>Antique Copper</button>
-    <button data-f="matte-black"><span class="dot" style="background:#1a1a1a"></span>Matte Black</button>
-    <button data-f="vintage-nickel"><span class="dot" style="background:#a3a19c"></span>Vintage Nickel</button>
-  </div>
-
-  <p class="label">Mounting</p>
-  <div class="row" id="ori">
-    <button data-o="" aria-pressed="true">Horizontal</button>
-    <button data-o="-vertical">Vertical</button>
+  <div class="controls">
+    <div class="line">
+      <span class="label">Finish<b id="fname">Antique Copper</b></span>
+      <div class="sw" id="fin">
+        <button data-f="antique-copper" data-n="Antique Copper" aria-label="Antique Copper" aria-pressed="true" style="background:#6e4330"></button>
+        <button data-f="satin-brass" data-n="Satin Brass" aria-label="Satin Brass" style="background:#c2a36e"></button>
+        <button data-f="matte-black" data-n="Matte Black" aria-label="Matte Black" style="background:#1a1a1a"></button>
+        <button data-f="vintage-nickel" data-n="Vintage Nickel" aria-label="Vintage Nickel" style="background:#a3a19c"></button>
+      </div>
+    </div>
+    <div class="line">
+      <span class="label">Mounting</span>
+      <div class="seg" id="ori">
+        <button data-o="" aria-pressed="true">Horizontal</button>
+        <button data-o="-vertical">Vertical</button>
+      </div>
+    </div>
   </div>
 </main>
 <script type="module">
   const mv = document.getElementById('mv');
-  let f = 'satin-brass', o = '', name = 'Satin Brass';
+  let f = 'antique-copper', o = '', name = 'Antique Copper';
   const apply = () => {
     mv.src = `models/pull-128-${f}${o}.glb`;
-    mv.iosSrc = `models/pull-128-${f}${o}.usdz?v=3`;
+    mv.iosSrc = `models/pull-128-${f}${o}.usdz?v=6`;
     mv.alt = `Turned bar pull, 128 mm, ${name}, ${o ? 'vertical' : 'horizontal'}`;
   };
   const group = (id, fn) => document.getElementById(id).addEventListener('click', e => {
@@ -70,8 +84,9 @@
     for (const x of document.querySelectorAll(`#${id} button`)) x.setAttribute('aria-pressed', x === b);
     fn(b); apply();
   });
-  group('fin', b => { f = b.dataset.f; name = b.textContent.trim(); });
+  group('fin', b => { f = b.dataset.f; name = b.dataset.n; document.getElementById('fname').textContent = name; });
   group('ori', b => { o = b.dataset.o; });
+  mv.addEventListener('camera-change', e => { if (e.detail.source === 'user-interaction') mv.classList.add('touched'); });
   mv.addEventListener('load', () => { document.getElementById('hint').hidden = mv.canActivateAR; });
 </script>
 </body>
